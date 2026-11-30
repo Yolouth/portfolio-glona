@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/plus-jakarta-sans';
+import { portfolio as p } from '../data/portfolio';
+import { safeHttpUrl } from '../data/validation';
+const title = `${p.seo.title} | ${p.brand}`;
+const canonical = safeHttpUrl(p.siteUrl);
+const socialImage = canonical ? new URL('/og.png', canonical).href : undefined;
+const schema = { '@context':'https://schema.org','@type':'ProfessionalService',name:p.brand,description:p.seo.description, ...(canonical?{url:canonical}:{}), ...(p.email?{email:p.email}:{}), ...(p.phone?{telephone:p.phone}:{}), areaServed:{'@type':'Country',name:'Polska'}, ...(p.city?{address:{'@type':'PostalAddress',addressLocality:p.city,addressCountry:'PL'}}:{}) };
+---
+<!doctype html>
+<html lang="pl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={p.seo.description} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content={canonical ? 'index, follow' : 'noindex, follow'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" /><meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={title} /><meta property="og:description" content={p.seo.description} /><meta property="og:site_name" content={p.brand} />
+    {canonical && <meta property="og:url" content={canonical} />}{socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={p.seo.description} />{socialImage && <meta name="twitter:image" content={socialImage} />}
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+    <script is:inline>
+      (()=>{let saved;try{saved=localStorage.getItem('webstudio-theme')}catch{}const theme=saved==='light'||saved==='dark'?saved:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#06090f':'#ffffff');})();
+    </script>
+  </head>
+  <body id="top"><a href="#main" class="skip-link">Przejdź do treści</a><slot />
+  <script>
+    const root=document.documentElement;
+    new MutationObserver(()=>document.querySelector('meta[name="theme-color"]')?.setAttribute('content',root.dataset.theme==='dark'?'#06090f':'#ffffff')).observe(root,{attributes:true,attributeFilter:['data-theme']});
+    document.querySelectorAll('[data-pricing]').forEach(el=>el.addEventListener('click',()=>window.dispatchEvent(new Event('webstudio:pricing'))));
+    document.querySelector('[data-footer-theme]')?.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;try{localStorage.setItem('webstudio-theme',next)}catch{}window.dispatchEvent(new Event('webstudio:theme'));});
+  </script></body>
+</html>
