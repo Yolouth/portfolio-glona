@@ -238,7 +238,7 @@ export const portfolio = {
 };
 export const inquiryOptions = [
   `Pakiet ${portfolio.offer.price} (Strona w 7 dni)`,
-  'Strona z rezerwacjami (Trener / Barber / Usługi)',
+  'Strona z rezerwacjami (trener / fryzjer męski / usługi)',
   'Strona z katalogiem (Złotnik / Rękodzieło / Firma)',
   'Inny projekt — wycena indywidualna',
 ] as const;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowUpRight, ArrowRight, Check, Globe2, LayoutDashboard, LockKeyhole, Maximize2, X, Lightbulb, Info, Copy } from 'lucide-react';
+import { ArrowRight, Check, Globe2, LayoutDashboard, LockKeyhole, X, Lightbulb, Info, Copy } from 'lucide-react';
 import type { Project } from '../data/portfolio';
 import { safeDemoUrl } from '../data/validation';
 
@@ -8,7 +8,7 @@ function Preview({project}: {project: Project}) {
   const colors = project.themeColors;
   const palette = {"--mini-bg": colors[0], "--mini-surface": colors.length === 3 ? colors[1] : colors[0], "--mini-accent": colors[colors.length - 1]} as CSSProperties;
   return <div className={`browser-preview preview-${project.accentTheme}`} style={palette} aria-hidden="true">
-    <div className="browser-bar"><div className="browser-dots"><i/><i/><i/></div><span><LockKeyhole size={9}/> <span className="live-preview-label">{safeDemoUrl(project.liveUrl) ? "Podgląd na żywo" : "Podgląd projektu"}</span></span><Maximize2 size={10}/></div>
+    <div className="browser-bar"><div className="browser-dots"><i/><i/><i/></div><span><LockKeyhole size={9}/> <span className="live-preview-label">{safeDemoUrl(project.liveUrl) ? "Podgląd na żywo" : "Podgląd projektu"}</span></span></div>
     <div className="mini-site"><div className="mini-nav"><strong>{project.title}<b>.</b></strong><div>Oferta &nbsp; O nas &nbsp; Kontakt</div><span>Umów wizytę</span></div>
       <div className="mini-content"><div className="mini-copy"><small>{p.kicker}</small><strong>{p.headline}</strong><p>{p.description}</p><span className="mini-cta">{p.cta} <ArrowRight size={9}/></span></div><img src={p.image} alt="" width="330" height="235" loading="lazy" decoding="async"/></div>
     </div>
@@ -18,7 +18,7 @@ function Preview({project}: {project: Project}) {
 function DemoLink({url, children, primary = false}: {url: string; children: string; primary?: boolean}) {
   const href = safeDemoUrl(url);
   const className = `button ${primary?'button-primary':'button-secondary'} demo-link`;
-  return href ? <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children} <ArrowUpRight size={17}/></a> : <button type="button" className={className} disabled title="Adres demonstracyjny nie został jeszcze udostępniony">{children} <ArrowUpRight size={17}/></button>;
+  return href ? <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <button type="button" className={className} disabled title="Adres demonstracyjny nie został jeszcze udostępniony">{children}</button>;
 }
 
 function AdminAccess({project}: {project: Project}) {
@@ -77,7 +77,7 @@ export default function Projects({projects}: {projects: Project[]}) {
   }
   return <>
     <div className="project-grid">{projects.map(p => <article className="project-card" key={p.id}>
-      {safeDemoUrl(p.liveUrl) ? <a className="preview-trigger" href={safeDemoUrl(p.liveUrl)} target="_blank" rel="noopener noreferrer" aria-label={`Zobacz stronę ${p.title} na żywo (nowa karta)`}><Preview project={p}/><span className="preview-expand"><ArrowUpRight size={17}/></span></a> : <button type="button" className="preview-trigger" aria-label={`Szczegóły projektu ${p.title}`} onClick={e => open(p,e.currentTarget)}><Preview project={p}/><span className="preview-expand"><Maximize2 size={17}/></span></button>}
+      {safeDemoUrl(p.liveUrl) ? <a className="preview-trigger" href={safeDemoUrl(p.liveUrl)} target="_blank" rel="noopener noreferrer" aria-label={`Zobacz stronę ${p.title} na żywo (nowa karta)`}><Preview project={p}/></a> : <button type="button" className="preview-trigger" aria-label={`Szczegóły projektu ${p.title}`} onClick={e => open(p,e.currentTarget)}><Preview project={p}/></button>}
       <div className="project-body">
         <h3>{p.title}</h3><p className="project-subtitle">{p.subtitle}</p><p className="project-description">{p.shortSummary}</p>
         <div className="project-actions"><DemoLink url={p.liveUrl} primary>Zobacz stronę na żywo</DemoLink><button type="button" className="button button-secondary" onClick={e => open(p,e.currentTarget)}>Panel /admin i opis <ArrowRight size={17}/></button></div>

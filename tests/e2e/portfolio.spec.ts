@@ -1,4 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function openPortfolio(page: Page) {
+  await page.goto('/');
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+}
 
 const sizes = [
   {width:320,height:640}, {width:375,height:667}, {width:390,height:844},
@@ -9,7 +14,7 @@ for (const viewport of sizes) {
   test(`Nawigacja i szczegóły — ${viewport.width} × ${viewport.height}`, async ({page}) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({reducedMotion:'reduce'});
-    await page.goto('/');
+    await openPortfolio(page);
     const toggle = page.locator('#mobile-toggle');
     const drawer = page.locator('#mobile-nav');
     const desktop = page.getByRole('navigation', {name:'Menu główne'});
@@ -17,6 +22,9 @@ for (const viewport of sizes) {
       await expect(toggle).toBeVisible(); await expect(desktop).toBeHidden();
       await toggle.click(); await expect(toggle).toHaveAttribute('aria-expanded','true');
       await expect(drawer).toBeVisible();
+      await expect(drawer.locator('a svg')).toHaveCount(0);
+      const rowHeights = await drawer.locator('nav > a, nav > button').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
+      expect(rowHeights.every(height => height >= 44)).toBeTruthy();
       await expect(page.locator('main')).toHaveAttribute('inert','');
       await page.keyboard.press('Escape'); await expect(toggle).toHaveAttribute('aria-expanded','false');
       await expect(toggle).toBeFocused();
@@ -52,7 +60,7 @@ for (const viewport of sizes) {
     const hosts=['demo-trener-personalny','demo-zlotnik','demo-fizjoterapia'];
     for (const [i,card] of (await cards.all()).entries()) {
       const link=card.getByRole('link',{name:'Zobacz stronę na żywo'});
-      await expect(link).toHaveAttribute('href',`https://${hosts[i]}.olivierdrozdek.workers.dev`);
+      await expect(link).toHaveAttribute('href',`https://${hosts[i]}.olivierdrozdek.workers.dev/`);
       await expect(link).toHaveAttribute('target','_blank');
       await expect(link).toHaveAttribute('rel','noopener noreferrer');
       await expect(card.getByRole('button',{name:'Panel /admin i opis'})).toBeVisible();
@@ -78,8 +86,49 @@ for (const viewport of sizes) {
   });
 }
 
+test.describe('Układ na telefonie', () => {
+  test.use({isMobile:true, hasTouch:true});
+
+  for (const width of [320, 375, 390, 430, 767]) {
+    test(`Podgląd i treść mieszczą się przy szerokości ${width} px`, async ({page}) => {
+      await page.setViewportSize({width,height:844});
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+
+      const viewport = await page.evaluate(() => ({
+        width: window.visualViewport?.width,
+        scale: window.visualViewport?.scale,
+        pageWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      }));
+      expect(viewport.width).toBe(width);
+      expect(viewport.scale).toBe(1);
+      expect(viewport.pageWidth).toBeLessThanOrEqual(width);
+
+      const preview = page.locator('.hero-browser');
+      await expect(preview.getByText('Twoja firma.')).toBeVisible();
+      await expect(page.locator('.float-speed')).toBeHidden();
+      await expect(page.locator('.float-booking')).toBeHidden();
+      for (const container of await page.locator('main, .hero-browser, .contact-card, .footer').all()) {
+        expect(await container.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+      }
+
+      const copyBox = (await page.locator('.hero-copy').boundingBox())!;
+      const previewBox = (await preview.boundingBox())!;
+      const metricsBox = (await page.locator('.metrics').boundingBox())!;
+      expect(previewBox.x).toBeGreaterThan(0);
+      expect(previewBox.x + previewBox.width).toBeLessThan(width);
+      expect(previewBox.y).toBeGreaterThan(copyBox.y + copyBox.height);
+      expect(metricsBox.y).toBeGreaterThan(previewBox.y + previewBox.height);
+
+      await page.evaluate(() => window.scrollTo(0, 500));
+      await expect(page.locator('header.nav-shell')).toBeInViewport();
+    });
+  }
+});
+
 test('Zmiana orientacji lub przejście na szeroki ekran zamyka menu',async({page})=>{
-  await page.setViewportSize({width:820,height:1180}); await page.goto('/');
+  await page.setViewportSize({width:820,height:1180}); await openPortfolio(page);
   await page.locator('#mobile-toggle').click();
   await page.setViewportSize({width:1180,height:820});
   await expect(page.locator('#mobile-toggle')).toHaveAttribute('aria-expanded','false');
@@ -91,13 +140,13 @@ test('Zmiana orientacji lub przejście na szeroki ekran zamyka menu',async({page
 
 test('Kopiowanie publicznych haseł i bezpośrednie linki do wszystkich paneli',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
-  await page.goto('/');
+  await openPortfolio(page);
   const cards=page.locator('.project-card');
   const modal=page.getByRole('dialog');
   const demos=[['demo-trener-personalny','trener123'],['demo-zlotnik','lune123'],['demo-fizjoterapia','fizjo123']];
   for(const [i,[host,password]] of demos.entries()){
     await cards.nth(i).getByRole('button',{name:'Panel /admin i opis'}).click();
-    await expect(modal.getByRole('link',{name:'Otwórz stronę demo'})).toHaveAttribute('href',`https://${host}.olivierdrozdek.workers.dev`);
+    await expect(modal.getByRole('link',{name:'Otwórz stronę demo'})).toHaveAttribute('href',`https://${host}.olivierdrozdek.workers.dev/`);
     await expect(modal.getByRole('link',{name:'Otwórz panel /admin'})).toHaveAttribute('href',`https://${host}.olivierdrozdek.workers.dev/admin`);
     await expect(modal.getByLabel('Hasło demonstracyjne')).toHaveValue(password);
     await modal.getByRole('button',{name:'Kopiuj hasło'}).click();
@@ -110,7 +159,7 @@ test('Kopiowanie publicznych haseł i bezpośrednie linki do wszystkich paneli',
 
 test('Awaria schowka umożliwia ręczne skopiowanie hasła',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Brak uprawnień'))}}));
-  await page.goto('/');
+  await openPortfolio(page);
   await page.locator('.project-card').first().getByRole('button',{name:'Panel /admin i opis'}).click();
   const modal=page.getByRole('dialog');
   await modal.getByRole('button',{name:'Kopiuj hasło'}).click();

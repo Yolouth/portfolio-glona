@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, Moon, Sun, X, Code2 } from 'lucide-react';
+import { Menu, Moon, Sun, X, Code2 } from 'lucide-react';
 
-const links = [['Realizacje','#realizacje'],['Dlaczego bez WordPressa','#dlaczego'],['Proces — 7 dni','#proces'],['Cennik','#cennik'],['FAQ','#faq']];
+const links = [['Realizacje','#realizacje'],['Dlaczego bez WordPressa','#dlaczego'],['Proces — 7 dni','#proces'],['Cennik','#cennik'],['Pytania','#faq']];
 
 export default function Navigation({brand}: {brand: string}) {
   const [dark, setDark] = useState(false);
@@ -92,17 +92,16 @@ export default function Navigation({brand}: {brand: string}) {
       <nav className="desktop-nav" aria-label="Menu główne">{links.map(([name,href]) => <a key={href} href={href}>{name}</a>)}</nav>
       <div className="nav-actions">
         <button type="button" className="icon-button theme-button" aria-label={themeLabel} title={themeLabel} onClick={toggleTheme}><Sun className="theme-sun" size={19}/><Moon className="theme-moon" size={19}/></button>
-        <a className="button button-primary nav-cta" href="#kontakt">Zamów stronę <ArrowUpRight size={16}/></a>
+        <a className="button button-primary nav-cta" href="#kontakt">Zamów stronę</a>
         <button ref={hamburger} id="mobile-toggle" className="icon-button mobile-toggle" type="button" onClick={() => setIsMenuOpen(value => !value)} aria-label={isMenuOpen?'Zamknij menu':'Otwórz menu'} aria-expanded={isMenuOpen} aria-controls="mobile-nav">{isMenuOpen?<X size={23}/>:<Menu size={23}/>}</button>
       </div>
     </div></div>
     <div className={`mobile-backdrop ${isMenuOpen?'is-open':''}`} aria-hidden="true" onClick={() => setIsMenuOpen(false)}/>
     <div ref={drawer} id="mobile-nav" className={`mobile-nav ${isMenuOpen?'is-open':''}`} inert={!isMenuOpen}>
       <nav className="wrap" aria-label="Menu mobilne i tabletowe">
-        <p className="mobile-menu-label">MENU</p>
-        {links.map(([name,href]) => <a key={href} href={href} onClick={e => {e.preventDefault();history.pushState(null,'',href);goTo(href);}}>{name}<ArrowUpRight size={17}/></a>)}
+        {links.map(([name,href]) => <a key={href} href={href} onClick={e => {e.preventDefault();history.pushState(null,'',href);goTo(href);}}>{name}</a>)}
         <button type="button" className="mobile-theme-row" onClick={toggleTheme}><span>{dark?<Sun size={20}/>:<Moon size={20}/>} {themeLabel}</span><span className="theme-indicator">{dark?'Ciemny':'Jasny'}</span></button>
-        <a className="button button-primary" href="#kontakt" onClick={e => {e.preventDefault();history.pushState(null,'','#kontakt');goTo('#kontakt');}}>Zamów stronę <ArrowUpRight size={17}/></a>
+        <a className="button button-primary" href="#kontakt" onClick={e => {e.preventDefault();history.pushState(null,'','#kontakt');goTo('#kontakt');}}>Zamów stronę</a>
       </nav>
     </div>
   </header>;

@@ -10,10 +10,10 @@ const socialImage = canonical ? new URL('/og.png', canonical).href : undefined;
 const schema = { '@context':'https://schema.org','@type':'ProfessionalService',name:p.brand,description:p.seo.description, ...(canonical?{url:canonical}:{}), ...(p.email?{email:p.email}:{}), ...(p.phone?{telephone:p.phone}:{}), areaServed:{'@type':'Country',name:'Polska'}, ...(p.city?{address:{'@type':'PostalAddress',addressLocality:p.city,addressCountry:'PL'}}:{}) };
 ---
 <!doctype html>
-<html lang="pl" data-theme="light">
+<html lang="pl" data-theme="light" class="overflow-x-hidden">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={p.seo.description} />
     <meta name="theme-color" content="#ffffff" />
@@ -30,7 +30,7 @@ const schema = { '@context':'https://schema.org','@type':'ProfessionalService',n
       (()=>{let saved;try{saved=localStorage.getItem('webstudio-theme')}catch{}const theme=saved==='light'||saved==='dark'?saved:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#06090f':'#ffffff');})();
     </script>
   </head>
-  <body id="top"><a href="#main" class="skip-link">Przejdź do treści</a><slot />
+  <body id="top" class="overflow-x-hidden"><a href="#main" class="skip-link">Przejdź do treści</a><slot />
   <script>
     const root=document.documentElement;
     new MutationObserver(()=>document.querySelector('meta[name="theme-color"]')?.setAttribute('content',root.dataset.theme==='dark'?'#06090f':'#ffffff')).observe(root,{attributes:true,attributeFilter:['data-theme']});
